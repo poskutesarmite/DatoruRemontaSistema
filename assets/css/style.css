@@ -1,0 +1,59 @@
+/* Visas lapas pamata noformējums */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f0f2f5;
+    color: #333;
+}
+
+/* Lapas augšējā daļa */
+header {
+    background-color: #1e3a5f;
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+header h1 {
+    margin: 0 0 10px;
+}
+
+/* Galvenais saturs */
+main {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 30px;
+    background-color: white;
+    border-radius: 10px;
+    text-align: center;
+}
+
+/* Izvēlnes pogas */
+.izvelne {
+    margin-top: 30px;
+}
+
+.izvelne a {
+    display: inline-block;
+    background-color: #1e3a5f;
+    color: white;
+    text-decoration: none;
+    padding: 12px 25px;
+    margin: 8px;
+    border-radius: 6px;
+}
+
+.izvelne a:hover {
+    background-color: #315d8a;
+}
+
+/* Lapas apakšējā daļa */
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #666;
+}
