@@ -1,75 +1,92 @@
 <?php
-// Pieslēdzam datubāzi
 require __DIR__ . '/config/database.php';
 
-// Mainīgie paziņojumiem
 $errors = [];
 $success = "";
 
-// Pārbaudām, vai forma ir nosūtīta
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    // Iegūstam ievadītos datus
     $name = trim($_POST["name"] ?? "");
     $email = trim($_POST["email"] ?? "");
     $password = $_POST["password"] ?? "";
     $confirm_password = $_POST["confirm_password"] ?? "";
 
-    // Pārbaudām vārdu
+    // Parbaudam varda ievadi
     if ($name === "") {
-        $errors[] = "Ievadi vārdu un uzvārdu!";
+        $errors[] = "Ievadi vardu un uzvardu!";
     }
 
-    // Pārbaudām e-pastu
+    // Parbaudam e-pasta adresi
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = "Ievadi pareizu e-pasta adresi!";
     }
 
-    // Pārbaudām paroli
+    // Parbaudam paroles garumu
     if (strlen($password) < 8) {
-        $errors[] = "Parolei jābūt vismaz 8 simbolus garai!";
+        $errors[] = "Parolei jabut vismaz 8 simbolus garai!";
     }
 
-    // Pārbaudām paroļu sakritību
+    // Parbaudam paroļu sakritibu
     if ($password !== $confirm_password) {
         $errors[] = "Paroles nesakrīt!";
     }
 
-    // Ja kļūdu nav, pārbaudām e-pastu datubāzē
     if (empty($errors)) {
 
-        $sql = "SELECT id FROM users WHERE email = ?";
-        $stmt = $db->prepare($sql);
-        $stmt->execute([$email]);
-
-        if ($stmt->fetch()) {
-            $errors[] = "Šāds e-pasts jau ir reģistrēts!";
-        } else {
-
-            // Droši izveidojam paroles hash
-            $password_hash = password_hash(
-                $password,
-                PASSWORD_DEFAULT
-            );
-
-            // Saglabājam jauno lietotāju
-            $sql = "INSERT INTO users (name, email, password, role)
-                    VALUES (?, ?, ?, 'customer')";
-
+        try {
+            // Parbaudam, vai e-pasts jau eksiste
+            $sql = "SELECT id FROM users WHERE email = ?";
             $stmt = $db->prepare($sql);
+            $stmt->execute([$email]);
 
-            try {
+            if ($stmt->fetch()) {
+                $errors[] = "Sads e-pasts jau ir registrēts!";
+            } else {
+
+                // Sakam datubazes transakciju
+                $db->beginTransaction();
+
+                // Izveidojam paroles hash
+                $password_hash = password_hash(
+                    $password,
+                    PASSWORD_DEFAULT
+                );
+
+                // Saglabajam lietotaju
+                $sql = "INSERT INTO users (name, email, password, role)
+                        VALUES (?, ?, ?, 'customer')";
+
+                $stmt = $db->prepare($sql);
                 $stmt->execute([
                     $name,
                     $email,
                     $password_hash
                 ]);
 
-                $success = "Reģistrācija veiksmīga! Tagad vari pieslēgties.";
+                // Iegustam jaunizveidota lietotaja ID
+                $userId = $db->lastInsertId();
 
-            } catch (PDOException $e) {
-                $errors[] = "Reģistrāciju neizdevās pabeigt. Mēģini vēlreiz.";
+                // Izveidojam klienta ierakstu
+                $sql = "INSERT INTO customers (user_id)
+                        VALUES (?)";
+
+                $stmt = $db->prepare($sql);
+                $stmt->execute([$userId]);
+
+                // Apstiprinam abas darbibas
+                $db->commit();
+
+                $success = "Registracija veiksmiga! Tagad vari pieslegties.";
             }
+
+        } catch (PDOException $e) {
+
+            // Ja rodas kluda, atcelam izmainas
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+
+            $errors[] = "Registraciju neizdevas pabeigt. Megini velreiz.";
         }
     }
 }
@@ -80,14 +97,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reģistrācija</title>
+    <title>Registracija</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
 <header>
-    <h1>Datoru remonta sistēma</h1>
-    <p>Lietotāja reģistrācija</p>
+    <h1>Datoru remonta sistema</h1>
+    <p>Lietotaja registracija</p>
 </header>
 
 <main>
@@ -108,7 +125,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <form method="POST">
 
         <p>
-            <label>Vārds un uzvārds</label><br>
+            <label>Vards un uzvards</label><br>
             <input type="text" name="name" required>
         </p>
 
@@ -123,21 +140,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         </p>
 
         <p>
-            <label>Atkārto paroli</label><br>
+            <label>Atkarto paroli</label><br>
             <input type="password" name="confirm_password" required>
         </p>
 
-        <button type="submit">Reģistrēties</button>
+        <button type="submit">Registrēties</button>
 
     </form>
 
     <p>
         Jau ir konts?
-        <a href="login.php">Pieslēgties</a>
+        <a href="login.php">Pieslegties</a>
     </p>
 
     <p>
-        <a href="index.php">Atgriezties sākumlapā</a>
+        <a href="index.php">Atgriezties sakumlapa</a>
     </p>
 </main>
 
