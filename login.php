@@ -43,52 +43,92 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pieslēgšanās</title>
+
+    <title>Pieslēgšanās | Datoru Remonta Centrs</title>
+
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
-<header>
-    <h1>Datoru remonta sistēma</h1>
-    <p>Lietotāja pieslēgšanās</p>
-</header>
+<div class="login-lapa">
 
-<main>
+    <nav class="login-nav">
+        <a href="index.php" class="sakums-logo">
+            <span>PC</span> Remonta Centrs
+        </a>
 
-    <h2>Pieslēgties sistēmai</h2>
+        <a href="index.php" class="login-atpakal">
+            ← Sākumlapa
+        </a>
+    </nav>
 
-    <?php if ($error !== ""): ?>
-        <p style="color: red;">
-            <?= htmlspecialchars($error) ?>
+    <main class="login-konteiners">
+
+        <div class="login-kartite">
+
+            <div class="login-ikona">🔐</div>
+
+            <p class="login-mazais-virsraksts">
+                LIETOTĀJA PIEKĻUVE
+            </p>
+
+            <h1>Pieslēgties sistēmai</h1>
+
+            <p class="login-apraksts">
+                Ievadi savu e-pasta adresi un paroli,
+                lai piekļūtu datoru remonta sistēmai.
+            </p>
+
+            <?php if ($error !== ""): ?>
+                <div class="login-kluda">
+                    <?= htmlspecialchars($error) ?>
+                </div>
+            <?php endif; ?>
+
+            <form method="POST" class="login-forma">
+
+                <div class="login-lauks">
+                    <label for="email">E-pasta adrese</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Ievadi e-pasta adresi"
+                        required
+                    >
+                </div>
+
+                <div class="login-lauks">
+                    <label for="password">Parole</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Ievadi paroli"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="login-poga">
+                    Pieslēgties →
+                </button>
+
+            </form>
+
+            <div class="login-registresanas">
+                Nav konta?
+                <a href="register.php">Reģistrēties</a>
+            </div>
+
+        </div>
+
+        <p class="login-apaksraksts">
+            © 2026 Datoru Remonta Centrs
         </p>
-    <?php endif; ?>
 
-    <form method="POST">
+    </main>
 
-        <p>
-            <label>E-pasta adrese</label><br>
-            <input type="email" name="email" required>
-        </p>
-
-        <p>
-            <label>Parole</label><br>
-            <input type="password" name="password" required>
-        </p>
-
-        <button type="submit">Pieslēgties</button>
-
-    </form>
-
-    <p>
-        Nav konta?
-        <a href="register.php">Reģistrēties</a>
-    </p>
-
-    <p>
-        <a href="index.php">Atgriezties sākumlapā</a>
-    </p>
-
-</main>
+</div>
 
 </body>
 </html>

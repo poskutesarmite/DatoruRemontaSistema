@@ -83,100 +83,161 @@ $pageTitle = "Remonta darbu uzskaite";
 
 <?php require __DIR__ . '/../includes/header.php'; ?>
 
-<main class="container">
+<main class="container repair-lapa">
 
-    <h2>Remonta darbu uzskaite</h2>
+    <div class="repair-virsraksts">
+        <div>
+            <p class="repair-mazais">PC REMONTA CENTRS</p>
 
-    <h3>Pievienot paveikto darbu</h3>
+            <h1>Remonta darbu uzskaite</h1>
 
-    <?php foreach ($errors as $error): ?>
-        <p style="color: red;">
-            <?= htmlspecialchars($error) ?>
-        </p>
-    <?php endforeach; ?>
+            <p>
+                Reģistrē paveiktos remonta darbus un pārskati to vēsturi.
+            </p>
+        </div>
 
-    <?php if ($success !== ""): ?>
-        <p style="color: green;">
-            <?= htmlspecialchars($success) ?>
-        </p>
-    <?php endif; ?>
+        <a href="../dashboard.php" class="repair-atpakal">
+            ← Vadības panelis
+        </a>
+    </div>
 
-    <form method="POST">
+    <section class="repair-form-kartite">
 
-        <p>
-            <label>Remonta pieteikums:</label><br>
+        <h2>Pievienot paveikto darbu</h2>
 
-            <select name="request_id" required>
-                <option value="">Izvēlies pieteikumu</option>
-
-                <?php foreach ($requests as $request): ?>
-                    <option value="<?= (int)$request['id'] ?>">
-                        <?= (int)$request['id'] ?> -
-                        <?= htmlspecialchars($request['problem_description']) ?>
-                    </option>
-                <?php endforeach; ?>
-
-            </select>
+        <p class="repair-apraksts">
+            Izvēlies remonta pieteikumu un apraksti paveikto darbu.
         </p>
 
-        <p>
-            <label>Paveiktā darba apraksts:</label><br>
+        <?php foreach ($errors as $error): ?>
+            <div class="repair-kluda">
+                <?= htmlspecialchars($error) ?>
+            </div>
+        <?php endforeach; ?>
 
-            <textarea
-                name="description"
-                rows="5"
-                cols="45"
-                required
-            ></textarea>
-        </p>
+        <?php if ($success !== ""): ?>
+            <div class="repair-veiksmigs">
+                <?= htmlspecialchars($success) ?>
+            </div>
+        <?php endif; ?>
 
-        <button type="submit">Pievienot remonta darbu</button>
+        <form method="POST" class="repair-forma">
 
-    </form>
+            <div class="repair-lauks">
+                <label for="request_id">Remonta pieteikums</label>
 
-    <hr>
+                <select name="request_id" id="request_id" required>
+                    <option value="">Izvēlies pieteikumu</option>
 
-    <h3>Reģistrētie remonta darbi</h3>
+                    <?php foreach ($requests as $request): ?>
+                        <option value="<?= (int)$request['id'] ?>">
+                            <?= (int)$request['id'] ?> -
+                            <?= htmlspecialchars($request['problem_description']) ?>
+                        </option>
+                    <?php endforeach; ?>
 
-    <?php if (count($actions) > 0): ?>
+                </select>
+            </div>
 
-        <table border="1" cellpadding="8" cellspacing="0" width="100%">
+            <div class="repair-lauks">
+                <label for="description">Paveiktā darba apraksts</label>
 
-            <tr>
-                <th>ID</th>
-                <th>Pieteikums</th>
-                <th>Darba apraksts</th>
-                <th>Meistars</th>
-                <th>Datums</th>
-            </tr>
+                <textarea
+                    name="description"
+                    id="description"
+                    rows="5"
+                    placeholder="Apraksti, kādi remonta darbi tika veikti..."
+                    required
+                ></textarea>
+            </div>
 
-            <?php foreach ($actions as $action): ?>
+            <button type="submit" class="repair-poga">
+                + Pievienot remonta darbu
+            </button>
 
-                <tr>
-                    <td><?= (int)$action['id'] ?></td>
-                    <td><?= (int)$action['request_id'] ?></td>
-                    <td><?= htmlspecialchars($action['description']) ?></td>
-                    <td>
-                        <?= htmlspecialchars(
-                            $action['technician_name'] ?? 'Nav norādīts'
-                        ) ?>
-                    </td>
-                    <td><?= htmlspecialchars($action['work_date']) ?></td>
-                </tr>
+        </form>
 
-            <?php endforeach; ?>
+    </section>
 
-        </table>
+    <section class="repair-saraksts">
 
-    <?php else: ?>
+        <div class="repair-saraksts-virsraksts">
+            <div>
+                <h2>Reģistrētie remonta darbi</h2>
 
-        <p>Remonta darbi vēl nav reģistrēti.</p>
+                <p>
+                    Sistēmā saglabāto remonta darbu saraksts.
+                </p>
+            </div>
 
-    <?php endif; ?>
+            <div class="repair-skaits">
+                Remonta darbi: <?= count($actions) ?>
+            </div>
+        </div>
 
-    <p>
-        <a href="../dashboard.php">Atgriezties vadības panelī</a>
-    </p>
+        <?php if (count($actions) > 0): ?>
+
+            <div class="repair-tabulas-rulle">
+
+                <table class="repair-tabula">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Pieteikums</th>
+                            <th>Darba apraksts</th>
+                            <th>Meistars</th>
+                            <th>Datums</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <?php foreach ($actions as $action): ?>
+
+                            <tr>
+                                <td>
+                                    #<?= (int)$action['id'] ?>
+                                </td>
+
+                                <td>
+                                    #<?= (int)$action['request_id'] ?>
+                                </td>
+
+                                <td class="repair-problema">
+                                    <?= htmlspecialchars($action['description']) ?>
+                                </td>
+
+                                <td>
+                                    <?= htmlspecialchars(
+                                        $action['technician_name'] ?? 'Nav norādīts'
+                                    ) ?>
+                                </td>
+
+                                <td>
+                                    <?= htmlspecialchars(
+                                        (string)($action['work_date'] ?? '')
+                                    ) ?>
+                                </td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        <?php else: ?>
+
+            <p class="repair-tukss">
+                Remonta darbi vēl nav reģistrēti.
+            </p>
+
+        <?php endif; ?>
+
+    </section>
 
 </main>
 

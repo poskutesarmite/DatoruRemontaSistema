@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 
@@ -93,104 +94,197 @@ $pageTitle = "Ierīču uzskaite";
 
 <?php require __DIR__ . '/../includes/header.php'; ?>
 
-<main class="container">
-    <h2>Ierīču uzskaite</h2>
+<main class="container devices-lapa">
 
-    <h3>Pievienot jaunu ierīci</h3>
+    <div class="devices-virsraksts">
+        <div>
+            <p class="devices-mazais">PC REMONTA CENTRS</p>
+            <h1>Ierīču uzskaite</h1>
+            <p>Pievieno un pārvaldi klientu datorus un citas ierīces.</p>
+        </div>
 
-    <?php foreach ($errors as $error): ?>
-        <p style="color: red;">
-            <?= htmlspecialchars($error) ?>
-        </p>
-    <?php endforeach; ?>
+        <a href="../dashboard.php" class="devices-atpakal">
+            ← Vadības panelis
+        </a>
+    </div>
 
-    <?php if ($success !== ""): ?>
-        <p style="color: green;">
-            <?= htmlspecialchars($success) ?>
-        </p>
-    <?php endif; ?>
+    <section class="devices-form-kartite">
 
-    <form method="POST">
-        <p>
-            <label>Klients:</label><br>
-            <select name="customer_id" required>
-                <option value="">Izvēlies klientu</option>
+        <h2>Pievienot jaunu ierīci</h2>
 
-                <?php foreach ($customers as $customer): ?>
-                    <option value="<?= (int)$customer['id'] ?>">
-                        <?= htmlspecialchars($customer['name']) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
+        <p class="devices-apraksts">
+            Aizpildi ierīces informāciju un izvēlies tās īpašnieku.
         </p>
 
-        <p>
-            <label>Ražotājs:</label><br>
-            <input type="text" name="manufacturer" required>
-        </p>
+        <?php foreach ($errors as $error): ?>
+            <div class="devices-kluda">
+                <?= htmlspecialchars($error) ?>
+            </div>
+        <?php endforeach; ?>
 
-        <p>
-            <label>Modelis:</label><br>
-            <input type="text" name="model" required>
-        </p>
+        <?php if ($success !== ""): ?>
+            <div class="devices-veiksmigs">
+                <?= htmlspecialchars($success) ?>
+            </div>
+        <?php endif; ?>
 
-        <p>
-            <label>Sērijas numurs:</label><br>
-            <input type="text" name="serial_number">
-        </p>
+        <form method="POST" class="devices-forma">
 
-        <p>
-            <label>Ierīces veids:</label><br>
-            <select name="device_type" required>
-                <option value="">Izvēlies veidu</option>
-                <option value="Stacionārais dators">Stacionārais dators</option>
-                <option value="Portatīvais dators">Portatīvais dators</option>
-                <option value="Planšetdators">Planšetdators</option>
-                <option value="Printeris">Printeris</option>
-                <option value="Cits">Cits</option>
-            </select>
-        </p>
+            <div class="devices-lauks">
+                <label for="customer_id">Klients</label>
 
-        <button type="submit">Pievienot ierīci</button>
-    </form>
+                <select name="customer_id" id="customer_id" required>
+                    <option value="">Izvēlies klientu</option>
 
-    <hr>
+                    <?php foreach ($customers as $customer): ?>
+                        <option value="<?= (int)$customer['id'] ?>">
+                            <?= htmlspecialchars($customer['name']) ?>
+                        </option>
+                    <?php endforeach; ?>
 
-    <h3>Reģistrētās ierīces</h3>
+                </select>
+            </div>
 
-    <?php if (count($devices) > 0): ?>
-        <table border="1" cellpadding="8" cellspacing="0" width="100%">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Klients</th>
-                    <th>Ražotājs</th>
-                    <th>Modelis</th>
-                    <th>Sērijas numurs</th>
-                    <th>Ierīces veids</th>
-                </tr>
-            </thead>
+            <div class="devices-formas-grid">
 
-            <tbody>
-                <?php foreach ($devices as $device): ?>
-                    <tr>
-                        <td><?= (int)$device['id'] ?></td>
-                        <td><?= htmlspecialchars($device['customer_name']) ?></td>
-                        <td><?= htmlspecialchars($device['manufacturer']) ?></td>
-                        <td><?= htmlspecialchars($device['model']) ?></td>
-                        <td><?= htmlspecialchars($device['serial_number'] ?? '') ?></td>
-                        <td><?= htmlspecialchars($device['device_type']) ?></td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-    <?php else: ?>
-        <p>Pagaidām nav reģistrētu ierīču.</p>
-    <?php endif; ?>
+                <div class="devices-lauks">
+                    <label for="manufacturer">Ražotājs</label>
 
-    <p>
-        <a href="../dashboard.php">Atgriezties vadības panelī</a>
-    </p>
+                    <input
+                        type="text"
+                        name="manufacturer"
+                        id="manufacturer"
+                        placeholder="Piemēram, Lenovo"
+                        required
+                    >
+                </div>
+
+                <div class="devices-lauks">
+                    <label for="model">Modelis</label>
+
+                    <input
+                        type="text"
+                        name="model"
+                        id="model"
+                        placeholder="Piemēram, ThinkPad T480"
+                        required
+                    >
+                </div>
+
+                <div class="devices-lauks">
+                    <label for="serial_number">Sērijas numurs</label>
+
+                    <input
+                        type="text"
+                        name="serial_number"
+                        id="serial_number"
+                        placeholder="Ievadi sērijas numuru"
+                    >
+                </div>
+
+                <div class="devices-lauks">
+                    <label for="device_type">Ierīces veids</label>
+
+                    <select name="device_type" id="device_type" required>
+                        <option value="">Izvēlies veidu</option>
+                        <option value="Stacionārais dators">Stacionārais dators</option>
+                        <option value="Portatīvais dators">Portatīvais dators</option>
+                        <option value="Planšetdators">Planšetdators</option>
+                        <option value="Printeris">Printeris</option>
+                        <option value="Cits">Cits</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" class="devices-poga">
+                + Pievienot ierīci
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="devices-saraksts">
+
+        <div class="devices-saraksts-virsraksts">
+            <div>
+                <h2>Reģistrētās ierīces</h2>
+                <p>Visu sistēmā reģistrēto ierīču saraksts.</p>
+            </div>
+
+            <div class="devices-skaits">
+                Ierīces: <?= count($devices) ?>
+            </div>
+        </div>
+
+        <?php if (count($devices) > 0): ?>
+
+            <div class="devices-tabulas-rulle">
+
+                <table class="devices-tabula">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Klients</th>
+                            <th>Ražotājs</th>
+                            <th>Modelis</th>
+                            <th>Sērijas numurs</th>
+                            <th>Ierīces veids</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <?php foreach ($devices as $device): ?>
+
+                            <tr>
+                                <td>
+                                    #<?= (int)$device['id'] ?>
+                                </td>
+
+                                <td class="devices-klienta-vards">
+                                    <?= htmlspecialchars($device['customer_name']) ?>
+                                </td>
+
+                                <td>
+                                    <?= htmlspecialchars($device['manufacturer']) ?>
+                                </td>
+
+                                <td>
+                                    <?= htmlspecialchars($device['model']) ?>
+                                </td>
+
+                                <td>
+                                    <?= htmlspecialchars($device['serial_number'] ?? '') ?: 'Nav norādīts' ?>
+                                </td>
+
+                                <td>
+                                    <span class="devices-veids">
+                                        <?= htmlspecialchars($device['device_type']) ?>
+                                    </span>
+                                </td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        <?php else: ?>
+
+            <p class="devices-tukss">
+                Pagaidām nav reģistrētu ierīču.
+            </p>
+
+        <?php endif; ?>
+
+    </section>
+
 </main>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

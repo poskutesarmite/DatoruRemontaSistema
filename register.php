@@ -1,3 +1,4 @@
+
 <?php
 require __DIR__ . '/config/database.php';
 
@@ -11,22 +12,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $password = $_POST["password"] ?? "";
     $confirm_password = $_POST["confirm_password"] ?? "";
 
-    // Parbaudam varda ievadi
+    // Pārbaudām vārda ievadi
     if ($name === "") {
-        $errors[] = "Ievadi vardu un uzvardu!";
+        $errors[] = "Ievadi vārdu un uzvārdu!";
     }
 
-    // Parbaudam e-pasta adresi
+    // Pārbaudām e-pasta adresi
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = "Ievadi pareizu e-pasta adresi!";
     }
 
-    // Parbaudam paroles garumu
+    // Pārbaudām paroles garumu
     if (strlen($password) < 8) {
-        $errors[] = "Parolei jabut vismaz 8 simbolus garai!";
+        $errors[] = "Parolei jābūt vismaz 8 simbolus garai!";
     }
 
-    // Parbaudam paroļu sakritibu
+    // Pārbaudām paroļu sakritību
     if ($password !== $confirm_password) {
         $errors[] = "Paroles nesakrīt!";
     }
@@ -34,16 +35,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (empty($errors)) {
 
         try {
-            // Parbaudam, vai e-pasts jau eksiste
+            // Pārbaudām, vai e-pasts jau eksistē
             $sql = "SELECT id FROM users WHERE email = ?";
             $stmt = $db->prepare($sql);
             $stmt->execute([$email]);
 
             if ($stmt->fetch()) {
-                $errors[] = "Sads e-pasts jau ir registrēts!";
+                $errors[] = "Šāds e-pasts jau ir reģistrēts!";
             } else {
 
-                // Sakam datubazes transakciju
+                // Sākam datubāzes transakciju
                 $db->beginTransaction();
 
                 // Izveidojam paroles hash
@@ -52,7 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     PASSWORD_DEFAULT
                 );
 
-                // Saglabajam lietotaju
+                // Saglabājam lietotāju
                 $sql = "INSERT INTO users (name, email, password, role)
                         VALUES (?, ?, ?, 'customer')";
 
@@ -63,7 +64,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $password_hash
                 ]);
 
-                // Iegustam jaunizveidota lietotaja ID
+                // Iegūstam jaunizveidotā lietotāja ID
                 $userId = $db->lastInsertId();
 
                 // Izveidojam klienta ierakstu
@@ -73,20 +74,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt = $db->prepare($sql);
                 $stmt->execute([$userId]);
 
-                // Apstiprinam abas darbibas
+                // Apstiprinām abas darbības
                 $db->commit();
 
-                $success = "Registracija veiksmiga! Tagad vari pieslegties.";
+                $success = "Reģistrācija veiksmīga! Tagad vari pieslēgties.";
             }
 
         } catch (PDOException $e) {
 
-            // Ja rodas kluda, atcelam izmainas
+            // Ja rodas kļūda, atceļam izmaiņas
             if ($db->inTransaction()) {
                 $db->rollBack();
             }
 
-            $errors[] = "Registraciju neizdevas pabeigt. Megini velreiz.";
+            $errors[] = "Reģistrāciju neizdevās pabeigt. Mēģini vēlreiz.";
         }
     }
 }
@@ -97,66 +98,124 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registracija</title>
+
+    <title>Reģistrācija | Datoru Remonta Centrs</title>
+
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
-<header>
-    <h1>Datoru remonta sistema</h1>
-    <p>Lietotaja registracija</p>
-</header>
+<div class="register-lapa">
 
-<main>
-    <h2>Izveidot kontu</h2>
+    <nav class="login-nav">
+        <a href="index.php" class="sakums-logo">
+            <span>PC</span> Remonta Centrs
+        </a>
 
-    <?php foreach ($errors as $error): ?>
-        <p style="color: red;">
-            <?= htmlspecialchars($error) ?>
+        <a href="index.php" class="login-atpakal">
+            ← Sākumlapa
+        </a>
+    </nav>
+
+    <main class="register-konteiners">
+
+        <div class="register-kartite">
+
+            <div class="register-ikona">👤</div>
+
+            <p class="login-mazais-virsraksts">
+                JAUNA LIETOTĀJA REĢISTRĀCIJA
+            </p>
+
+            <h1>Izveidot kontu</h1>
+
+            <p class="login-apraksts">
+                Reģistrējies, lai varētu pieteikt datoru remontu
+                un sekot līdzi saviem pieteikumiem.
+            </p>
+
+            <?php foreach ($errors as $error): ?>
+                <div class="register-kluda">
+                    <?= htmlspecialchars($error) ?>
+                </div>
+            <?php endforeach; ?>
+
+            <?php if ($success !== ""): ?>
+                <div class="register-veiksmigs">
+                    <?= htmlspecialchars($success) ?>
+                    <br><br>
+                    <a href="login.php">Pieslēgties sistēmai →</a>
+                </div>
+            <?php endif; ?>
+
+            <form method="POST" class="login-forma">
+
+                <div class="login-lauks">
+                    <label for="name">Vārds un uzvārds</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Ievadi vārdu un uzvārdu"
+                        value="<?= htmlspecialchars($_POST["name"] ?? "") ?>"
+                        required
+                    >
+                </div>
+
+                <div class="login-lauks">
+                    <label for="email">E-pasta adrese</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Ievadi e-pasta adresi"
+                        value="<?= htmlspecialchars($_POST["email"] ?? "") ?>"
+                        required
+                    >
+                </div>
+
+                <div class="login-lauks">
+                    <label for="password">Parole</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Vismaz 8 simboli"
+                        required
+                    >
+                </div>
+
+                <div class="login-lauks">
+                    <label for="confirm_password">Atkārto paroli</label>
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Ievadi paroli vēlreiz"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="login-poga">
+                    Reģistrēties →
+                </button>
+
+            </form>
+
+            <div class="login-registresanas">
+                Jau ir konts?
+                <a href="login.php">Pieslēgties</a>
+            </div>
+
+        </div>
+
+        <p class="login-apaksraksts">
+            © 2026 Datoru Remonta Centrs
         </p>
-    <?php endforeach; ?>
 
-    <?php if ($success !== ""): ?>
-        <p style="color: green;">
-            <?= htmlspecialchars($success) ?>
-        </p>
-    <?php endif; ?>
+    </main>
 
-    <form method="POST">
-
-        <p>
-            <label>Vards un uzvards</label><br>
-            <input type="text" name="name" required>
-        </p>
-
-        <p>
-            <label>E-pasta adrese</label><br>
-            <input type="email" name="email" required>
-        </p>
-
-        <p>
-            <label>Parole</label><br>
-            <input type="password" name="password" required>
-        </p>
-
-        <p>
-            <label>Atkarto paroli</label><br>
-            <input type="password" name="confirm_password" required>
-        </p>
-
-        <button type="submit">Registrēties</button>
-
-    </form>
-
-    <p>
-        Jau ir konts?
-        <a href="login.php">Pieslegties</a>
-    </p>
-
-    <p>
-        <a href="index.php">Atgriezties sakumlapa</a>
-    </p>
-</main>
+</div>
 
 </body>
 </html>

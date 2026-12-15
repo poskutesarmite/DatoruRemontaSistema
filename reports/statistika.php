@@ -84,219 +84,254 @@ $recentRepairs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 <?php require __DIR__ . '/../includes/header.php'; ?>
 
-<style>
-.statistika-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 15px;
-    margin: 25px 0;
-}
+<main class="container stats-lapa">
 
-.statistika-kartite {
-    background-color: #eaf0f7;
-    border-radius: 8px;
-    padding: 20px;
-}
+    <div class="stats-virsraksts">
 
-.statistika-kartite h3 {
-    margin-top: 0;
-    font-size: 16px;
-}
+        <div>
+            <p class="stats-mazais">PC REMONTA CENTRS</p>
 
-.statistika-kartite p {
-    font-size: 26px;
-    font-weight: bold;
-    margin-bottom: 0;
-    color: #1e3a5f;
-}
+            <h1>Sistēmas statistika</h1>
 
-.statistika-tabula {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 20px 0;
-}
-
-.statistika-tabula th,
-.statistika-tabula td {
-    border: 1px solid #ccc;
-    padding: 10px;
-    text-align: left;
-}
-
-.statistika-tabula th {
-    background-color: #1e3a5f;
-    color: white;
-}
-
-.statistika-tabula tr:nth-child(even) {
-    background-color: #f0f2f5;
-}
-</style>
-
-<main class="container">
-
-    <h1>Sistēmas statistika</h1>
-
-    <p>
-        Šeit redzams datoru remonta sistēmas kopējais pārskats.
-    </p>
-
-    <h2>Galvenie rādītāji</h2>
-
-    <div class="statistika-grid">
-
-        <div class="statistika-kartite">
-            <h3>Klientu skaits</h3>
-            <p><?= $totalCustomers ?></p>
-        </div>
-
-        <div class="statistika-kartite">
-            <h3>Ierīču skaits</h3>
-            <p><?= $totalDevices ?></p>
-        </div>
-
-        <div class="statistika-kartite">
-            <h3>Remonta pieteikumi</h3>
-            <p><?= $totalRepairs ?></p>
-        </div>
-
-        <div class="statistika-kartite">
-            <h3>Remonta darbi</h3>
-            <p><?= $totalActions ?></p>
-        </div>
-
-        <div class="statistika-kartite">
-            <h3>Rezerves daļas noliktavā</h3>
-            <p><?= $totalParts ?></p>
-        </div>
-
-    </div>
-
-    <h2>Izmaksu pārskats</h2>
-
-    <div class="statistika-grid">
-
-        <div class="statistika-kartite">
-            <h3>Noliktavas rezerves daļu vērtība</h3>
             <p>
-                <?= number_format($partsValue, 2, ',', ' ') ?> EUR
+                Šeit redzams datoru remonta sistēmas kopējais pārskats.
             </p>
         </div>
 
-        <div class="statistika-kartite">
-            <h3>Remontu rezerves daļu izmaksas</h3>
-            <p>
-                <?= number_format($totalRepairCosts, 2, ',', ' ') ?> EUR
-            </p>
-        </div>
+        <a href="../dashboard.php" class="stats-atpakal">
+            ← Vadības panelis
+        </a>
 
     </div>
 
-    <hr>
+    <section class="stats-sadala">
 
-    <h2>Remonta pieteikumi pa statusiem</h2>
+        <div class="stats-sadala-virsraksts">
+            <h2>Galvenie rādītāji</h2>
 
-    <?php if (count($repairStatuses) > 0): ?>
+            <p>
+                Sistēmā reģistrētie klienti, ierīces un remonta darbi.
+            </p>
+        </div>
 
-        <table class="statistika-tabula">
+        <div class="stats-kartites">
 
-            <tr>
-                <th>Statuss</th>
-                <th>Pieteikumu skaits</th>
-            </tr>
+            <div class="stats-kartite">
+                <div class="stats-ikona">👥</div>
+                <h3>Klientu skaits</h3>
+                <p class="stats-vertiba"><?= $totalCustomers ?></p>
+            </div>
 
-            <?php foreach ($repairStatuses as $status): ?>
+            <div class="stats-kartite">
+                <div class="stats-ikona">💻</div>
+                <h3>Ierīču skaits</h3>
+                <p class="stats-vertiba"><?= $totalDevices ?></p>
+            </div>
 
-                <tr>
-                    <td>
-                        <?= htmlspecialchars($status['status']) ?>
-                    </td>
+            <div class="stats-kartite">
+                <div class="stats-ikona">📋</div>
+                <h3>Remonta pieteikumi</h3>
+                <p class="stats-vertiba"><?= $totalRepairs ?></p>
+            </div>
 
-                    <td>
-                        <?= (int)$status['total'] ?>
-                    </td>
-                </tr>
+            <div class="stats-kartite">
+                <div class="stats-ikona">🔧</div>
+                <h3>Remonta darbi</h3>
+                <p class="stats-vertiba"><?= $totalActions ?></p>
+            </div>
 
-            <?php endforeach; ?>
+            <div class="stats-kartite">
+                <div class="stats-ikona">📦</div>
+                <h3>Rezerves daļas noliktavā</h3>
+                <p class="stats-vertiba"><?= $totalParts ?></p>
+                <span class="stats-piezime">Kopējais daudzums gabalos</span>
+            </div>
 
-        </table>
+        </div>
 
-    <?php else: ?>
+    </section>
 
-        <p>Remonta pieteikumu vēl nav.</p>
+    <section class="stats-sadala">
 
-    <?php endif; ?>
+        <div class="stats-sadala-virsraksts">
+            <h2>Izmaksu pārskats</h2>
 
-    <hr>
+            <p>
+                Noliktavas rezerves daļu vērtība un remontu izmaksas.
+            </p>
+        </div>
 
-    <h2>Pēdējie remonta pieteikumi</h2>
+        <div class="stats-izmaksu-kartites">
 
-    <?php if (count($recentRepairs) > 0): ?>
+            <div class="stats-izmaksu-kartite">
+                <div class="stats-ikona">🏷️</div>
 
-        <table class="statistika-tabula">
+                <h3>Noliktavas rezerves daļu vērtība</h3>
 
-            <tr>
-                <th>ID</th>
-                <th>Klients</th>
-                <th>Ierīce</th>
-                <th>Problēma</th>
-                <th>Statuss</th>
-                <th>Izmaksas (EUR)</th>
-            </tr>
+                <p class="stats-nauda">
+                    <?= number_format($partsValue, 2, ',', ' ') ?> EUR
+                </p>
+            </div>
 
-            <?php foreach ($recentRepairs as $repair): ?>
+            <div class="stats-izmaksu-kartite">
+                <div class="stats-ikona">💶</div>
 
-                <tr>
-                    <td>
-                        <?= (int)$repair['id'] ?>
-                    </td>
+                <h3>Remontu rezerves daļu izmaksas</h3>
 
-                    <td>
-                        <?= htmlspecialchars(
-                            $repair['customer_name'] ?? 'Nav norādīts'
-                        ) ?>
-                    </td>
+                <p class="stats-nauda">
+                    <?= number_format($totalRepairCosts, 2, ',', ' ') ?> EUR
+                </p>
+            </div>
 
-                    <td>
-                        <?= htmlspecialchars(
-                            trim(
-                                ($repair['manufacturer'] ?? '') . ' ' .
-                                ($repair['model'] ?? '')
-                            ) ?: 'Nav norādīts'
-                        ) ?>
-                    </td>
+        </div>
 
-                    <td>
-                        <?= htmlspecialchars($repair['problem_description']) ?>
-                    </td>
+    </section>
 
-                    <td>
-                        <?= htmlspecialchars($repair['status']) ?>
-                    </td>
+    <section class="stats-saraksts">
 
-                    <td>
-                        <?= number_format(
-                            (float)$repair['estimated_cost'],
-                            2,
-                            ',',
-                            ' '
-                        ) ?>
-                    </td>
-                </tr>
+        <div class="stats-saraksta-virsraksts">
+            <h2>Remonta pieteikumi pa statusiem</h2>
 
-            <?php endforeach; ?>
+            <p>
+                Pieteikumu sadalījums pēc to pašreizējā statusa.
+            </p>
+        </div>
 
-        </table>
+        <?php if (count($repairStatuses) > 0): ?>
 
-    <?php else: ?>
+            <div class="stats-tabulas-rulle">
 
-        <p>Remonta pieteikumu vēl nav.</p>
+                <table class="stats-tabula">
 
-    <?php endif; ?>
+                    <thead>
+                        <tr>
+                            <th>Statuss</th>
+                            <th>Pieteikumu skaits</th>
+                        </tr>
+                    </thead>
 
-    <p>
-        <a href="../dashboard.php">Atgriezties vadības panelī</a>
-    </p>
+                    <tbody>
+
+                        <?php foreach ($repairStatuses as $status): ?>
+
+                            <tr>
+                                <td>
+                                    <span class="stats-statuss">
+                                        <?= htmlspecialchars($status['status']) ?>
+                                    </span>
+                                </td>
+
+                                <td class="stats-skaits">
+                                    <?= (int)$status['total'] ?>
+                                </td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        <?php else: ?>
+
+            <p class="stats-tukss">
+                Remonta pieteikumu vēl nav.
+            </p>
+
+        <?php endif; ?>
+
+    </section>
+
+    <section class="stats-saraksts">
+
+        <div class="stats-saraksta-virsraksts">
+            <h2>Pēdējie remonta pieteikumi</h2>
+
+            <p>
+                Pēdējie pieci sistēmā reģistrētie remonta pieteikumi.
+            </p>
+        </div>
+
+        <?php if (count($recentRepairs) > 0): ?>
+
+            <div class="stats-tabulas-rulle">
+
+                <table class="stats-tabula stats-remontu-tabula">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Klients</th>
+                            <th>Ierīce</th>
+                            <th>Problēma</th>
+                            <th>Statuss</th>
+                            <th>Izmaksas (EUR)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <?php foreach ($recentRepairs as $repair): ?>
+
+                            <tr>
+                                <td>
+                                    #<?= (int)$repair['id'] ?>
+                                </td>
+
+                                <td>
+                                    <?= htmlspecialchars(
+                                        $repair['customer_name'] ?? 'Nav norādīts'
+                                    ) ?>
+                                </td>
+
+                                <td>
+                                    <?= htmlspecialchars(
+                                        trim(
+                                            ($repair['manufacturer'] ?? '') . ' ' .
+                                            ($repair['model'] ?? '')
+                                        ) ?: 'Nav norādīts'
+                                    ) ?>
+                                </td>
+
+                                <td class="stats-problema">
+                                    <?= htmlspecialchars($repair['problem_description']) ?>
+                                </td>
+
+                                <td>
+                                    <span class="stats-statuss">
+                                        <?= htmlspecialchars($repair['status']) ?>
+                                    </span>
+                                </td>
+
+                                <td class="stats-naudas-lauks">
+                                    <?= number_format(
+                                        (float)$repair['estimated_cost'],
+                                        2,
+                                        ',',
+                                        ' '
+                                    ) ?>
+                                </td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        <?php else: ?>
+
+            <p class="stats-tukss">
+                Remonta pieteikumu vēl nav.
+            </p>
+
+        <?php endif; ?>
+
+    </section>
 
 </main>
 

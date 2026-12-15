@@ -2,25 +2,29 @@
 <?php
 session_start();
 
+// Pārbaudām, vai lietotājs ir pieslēdzies.
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../login.php");
     exit;
 }
 
+// Pieslēdzamies datubāzei.
 require __DIR__ . '/../config/database.php';
 
 $errors = [];
 $success = "";
 
-// Pievienojam jaunu rezerves daļu
+// Pievienojam jaunu rezerves daļu.
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $name = trim($_POST['name'] ?? "");
     $description = trim($_POST['description'] ?? "");
+
     $quantity = filter_var(
         $_POST['quantity'] ?? null,
         FILTER_VALIDATE_INT
     );
+
     $price = filter_var(
         $_POST['price'] ?? null,
         FILTER_VALIDATE_FLOAT
@@ -56,7 +60,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
-// Iegūstam visas rezerves daļas
+// Iegūstam visas rezerves daļas.
 $sql = "SELECT id, name, description, quantity, price
         FROM parts
         ORDER BY name ASC";
@@ -69,89 +73,190 @@ $pageTitle = "Rezerves daļu uzskaite";
 
 <?php require __DIR__ . '/../includes/header.php'; ?>
 
-<main class="container">
+<main class="container stock-lapa">
 
-    <h2>Rezerves daļu uzskaite</h2>
+    <div class="stock-virsraksts">
+        <div>
+            <p class="stock-mazais">PC REMONTA CENTRS</p>
 
-    <h3>Pievienot jaunu rezerves daļu</h3>
+            <h1>Rezerves daļu noliktava</h1>
 
-    <?php foreach ($errors as $error): ?>
-        <p style="color: red;">
-            <?= htmlspecialchars($error) ?>
-        </p>
-    <?php endforeach; ?>
+            <p>
+                Pārvaldi rezerves daļu krājumus, daudzumu un cenas.
+            </p>
+        </div>
 
-    <?php if ($success !== ""): ?>
-        <p style="color: green;">
-            <?= htmlspecialchars($success) ?>
-        </p>
-    <?php endif; ?>
+        <a href="../dashboard.php" class="stock-atpakal">
+            ← Vadības panelis
+        </a>
+    </div>
 
-    <form method="POST">
+    <section class="stock-form-kartite">
 
-        <p>
-            <label>Rezerves daļas nosaukums:</label><br>
-            <input type="text" name="name" required>
-        </p>
+        <h2>Pievienot jaunu rezerves daļu</h2>
 
-        <p>
-            <label>Apraksts:</label><br>
-            <textarea name="description" rows="3"></textarea>
+        <p class="stock-apraksts">
+            Ievadi rezerves daļas informāciju, aprakstu, daudzumu un cenu.
         </p>
 
-        <p>
-            <label>Daudzums noliktavā:</label><br>
-            <input type="number" name="quantity" min="0" required>
-        </p>
+        <?php foreach ($errors as $error): ?>
+            <div class="stock-kluda">
+                <?= htmlspecialchars($error) ?>
+            </div>
+        <?php endforeach; ?>
 
-        <p>
-            <label>Vienas vienības cena (EUR):</label><br>
-            <input type="number" name="price" min="0" step="0.01" required>
-        </p>
+        <?php if ($success !== ""): ?>
+            <div class="stock-veiksmigs">
+                <?= htmlspecialchars($success) ?>
+            </div>
+        <?php endif; ?>
 
-        <button type="submit">Pievienot rezerves daļu</button>
+        <form method="POST" class="stock-forma">
 
-    </form>
+            <div class="stock-lauks">
+                <label for="name">Rezerves daļas nosaukums</label>
 
-    <hr>
+                <input
+                    type="text"
+                    name="name"
+                    id="name"
+                    placeholder="Piemēram, SSD disks"
+                    required
+                >
+            </div>
 
-    <h3>Rezerves daļas noliktavā</h3>
+            <div class="stock-lauks">
+                <label for="description">Apraksts</label>
 
-    <?php if (count($parts) > 0): ?>
+                <textarea
+                    name="description"
+                    id="description"
+                    rows="3"
+                    placeholder="Papildu informācija par rezerves daļu"
+                ></textarea>
+            </div>
 
-        <table border="1" cellpadding="8" cellspacing="0" width="100%">
+            <div class="stock-formas-grid">
 
-            <tr>
-                <th>ID</th>
-                <th>Nosaukums</th>
-                <th>Apraksts</th>
-                <th>Daudzums</th>
-                <th>Cena (EUR)</th>
-            </tr>
+                <div class="stock-lauks">
+                    <label for="quantity">Daudzums noliktavā</label>
 
-            <?php foreach ($parts as $part): ?>
+                    <input
+                        type="number"
+                        name="quantity"
+                        id="quantity"
+                        min="0"
+                        placeholder="Piemēram, 10"
+                        required
+                    >
+                </div>
 
-                <tr>
-                    <td><?= (int)$part['id'] ?></td>
-                    <td><?= htmlspecialchars($part['name']) ?></td>
-                    <td><?= htmlspecialchars($part['description'] ?? '') ?></td>
-                    <td><?= (int)$part['quantity'] ?></td>
-                    <td><?= number_format((float)$part['price'], 2, ',', ' ') ?></td>
-                </tr>
+                <div class="stock-lauks">
+                    <label for="price">Vienas vienības cena (EUR)</label>
 
-            <?php endforeach; ?>
+                    <input
+                        type="number"
+                        name="price"
+                        id="price"
+                        min="0"
+                        step="0.01"
+                        placeholder="Piemēram, 45.00"
+                        required
+                    >
+                </div>
 
-        </table>
+            </div>
 
-    <?php else: ?>
+            <button type="submit" class="stock-poga">
+                + Pievienot rezerves daļu
+            </button>
 
-        <p>Noliktavā vēl nav reģistrētu rezerves daļu.</p>
+        </form>
 
-    <?php endif; ?>
+    </section>
 
-    <p>
-        <a href="../dashboard.php">Atgriezties vadības panelī</a>
-    </p>
+    <section class="stock-saraksts">
+
+        <div class="stock-saraksts-virsraksts">
+            <div>
+                <h2>Rezerves daļas noliktavā</h2>
+
+                <p>
+                    Visu reģistrēto rezerves daļu saraksts.
+                </p>
+            </div>
+
+            <div class="stock-skaits">
+                Rezerves daļas: <?= count($parts) ?>
+            </div>
+        </div>
+
+        <?php if (count($parts) > 0): ?>
+
+            <div class="stock-tabulas-rulle">
+
+                <table class="stock-tabula">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nosaukums</th>
+                            <th>Apraksts</th>
+                            <th>Daudzums</th>
+                            <th>Cena (EUR)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <?php foreach ($parts as $part): ?>
+
+                            <tr>
+                                <td>
+                                    #<?= (int)$part['id'] ?>
+                                </td>
+
+                                <td class="stock-nosaukums">
+                                    <?= htmlspecialchars($part['name']) ?>
+                                </td>
+
+                                <td class="stock-apraksta-teksts">
+                                    <?= htmlspecialchars($part['description'] ?? '') ?>
+                                </td>
+
+                                <td>
+                                    <span class="stock-daudzums">
+                                        <?= (int)$part['quantity'] ?> gab.
+                                    </span>
+                                </td>
+
+                                <td class="stock-cena">
+                                    <?= number_format(
+                                        (float)$part['price'],
+                                        2,
+                                        ',',
+                                        ' '
+                                    ) ?> EUR
+                                </td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        <?php else: ?>
+
+            <p class="stock-tukss">
+                Noliktavā vēl nav reģistrētu rezerves daļu.
+            </p>
+
+        <?php endif; ?>
+
+    </section>
 
 </main>
 

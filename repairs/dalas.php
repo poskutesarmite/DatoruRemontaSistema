@@ -130,7 +130,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 "Rezerves daļa veiksmīgi pievienota remontam!";
 
             // Pārejam uz jaunu lapas ielādi.
-            // Pārlādējot lapu, forma vairs netiks nosūtīta atkārtoti.
             header("Location: dalas.php");
             exit;
 
@@ -193,175 +192,264 @@ $pageTitle = "Remonta rezerves daļas";
 
 <?php require __DIR__ . '/../includes/header.php'; ?>
 
-<main class="container">
+<main class="container parts-lapa">
 
-    <h2>Rezerves daļu piesaiste remontam</h2>
+    <div class="parts-virsraksts">
+        <div>
+            <p class="parts-mazais">PC REMONTA CENTRS</p>
 
-    <h3>Pievienot rezerves daļu pieteikumam</h3>
+            <h1>Rezerves daļu uzskaite</h1>
 
-    <?php foreach ($errors as $error): ?>
-        <p style="color: red;">
-            <?= htmlspecialchars($error) ?>
-        </p>
-    <?php endforeach; ?>
+            <p>
+                Piesaisti rezerves daļas remonta pieteikumiem
+                un pārskati remonta izmaksas.
+            </p>
+        </div>
 
-    <?php if ($success !== ""): ?>
-        <p style="color: green;">
-            <?= htmlspecialchars($success) ?>
-        </p>
-    <?php endif; ?>
+        <a href="../dashboard.php" class="parts-atpakal">
+            ← Vadības panelis
+        </a>
+    </div>
 
-    <form method="POST" action="dalas.php">
+    <section class="parts-form-kartite">
 
-        <p>
-            <label>Remonta pieteikums:</label><br>
+        <h2>Pievienot rezerves daļu remontam</h2>
 
-            <select name="request_id" required>
-                <option value="">Izvēlies pieteikumu</option>
-
-                <?php foreach ($requests as $request): ?>
-                    <option value="<?= (int)$request['id'] ?>">
-                        <?= (int)$request['id'] ?> -
-                        <?= htmlspecialchars($request['problem_description']) ?>
-                    </option>
-                <?php endforeach; ?>
-
-            </select>
+        <p class="parts-apraksts">
+            Izvēlies remonta pieteikumu, rezerves daļu un nepieciešamo daudzumu.
         </p>
 
-        <p>
-            <label>Rezerves daļa:</label><br>
-
-            <select name="part_id" required>
-                <option value="">Izvēlies rezerves daļu</option>
-
-                <?php foreach ($parts as $part): ?>
-                    <option value="<?= (int)$part['id'] ?>">
-                        <?= htmlspecialchars($part['name']) ?>
-                        (Atlikums: <?= (int)$part['quantity'] ?>,
-                        Cena: <?= number_format((float)$part['price'], 2, ',', ' ') ?> EUR)
-                    </option>
-                <?php endforeach; ?>
-
-            </select>
-        </p>
-
-        <p>
-            <label>Izmantotais daudzums:</label><br>
-
-            <input
-                type="number"
-                name="quantity"
-                min="1"
-                required
-            >
-        </p>
-
-        <button type="submit">
-            Pievienot rezerves daļu remontam
-        </button>
-
-    </form>
-
-    <hr>
-
-    <h3>Remonta pieteikumu izmaksas</h3>
-
-    <table border="1" cellpadding="8" cellspacing="0" width="100%">
-
-        <tr>
-            <th>ID</th>
-            <th>Problēma</th>
-            <th>Statuss</th>
-            <th>Rezerves daļu izmaksas (EUR)</th>
-        </tr>
-
-        <?php foreach ($repairCosts as $repair): ?>
-
-            <tr>
-                <td><?= (int)$repair['id'] ?></td>
-
-                <td>
-                    <?= htmlspecialchars($repair['problem_description']) ?>
-                </td>
-
-                <td>
-                    <?= htmlspecialchars($repair['status']) ?>
-                </td>
-
-                <td>
-                    <?= number_format(
-                        (float)$repair['estimated_cost'],
-                        2,
-                        ',',
-                        ' '
-                    ) ?>
-                </td>
-            </tr>
-
+        <?php foreach ($errors as $error): ?>
+            <div class="parts-kluda">
+                <?= htmlspecialchars($error) ?>
+            </div>
         <?php endforeach; ?>
 
-    </table>
+        <?php if ($success !== ""): ?>
+            <div class="parts-veiksmigs">
+                <?= htmlspecialchars($success) ?>
+            </div>
+        <?php endif; ?>
 
-    <hr>
+        <form method="POST" action="dalas.php" class="parts-forma">
 
-    <h3>Izmantotās rezerves daļas</h3>
+            <div class="parts-lauks">
+                <label for="request_id">Remonta pieteikums</label>
 
-    <?php if (count($usedParts) > 0): ?>
+                <select name="request_id" id="request_id" required>
+                    <option value="">Izvēlies pieteikumu</option>
 
-        <table border="1" cellpadding="8" cellspacing="0" width="100%">
+                    <?php foreach ($requests as $request): ?>
+                        <option value="<?= (int)$request['id'] ?>">
+                            <?= (int)$request['id'] ?> -
+                            <?= htmlspecialchars($request['problem_description']) ?>
+                        </option>
+                    <?php endforeach; ?>
 
-            <tr>
-                <th>Pieteikums</th>
-                <th>Rezerves daļa</th>
-                <th>Daudzums</th>
-                <th>Vienības cena (EUR)</th>
-                <th>Kopā (EUR)</th>
-            </tr>
+                </select>
+            </div>
 
-            <?php foreach ($usedParts as $used): ?>
+            <div class="parts-lauks">
+                <label for="part_id">Rezerves daļa</label>
 
-                <tr>
-                    <td><?= (int)$used['request_id'] ?></td>
+                <select name="part_id" id="part_id" required>
+                    <option value="">Izvēlies rezerves daļu</option>
 
-                    <td>
-                        <?= htmlspecialchars($used['name']) ?>
-                    </td>
+                    <?php foreach ($parts as $part): ?>
+                        <option value="<?= (int)$part['id'] ?>">
+                            <?= htmlspecialchars($part['name']) ?>
+                            (Atlikums: <?= (int)$part['quantity'] ?>,
+                            Cena: <?= number_format((float)$part['price'], 2, ',', ' ') ?> EUR)
+                        </option>
+                    <?php endforeach; ?>
 
-                    <td><?= (int)$used['quantity'] ?></td>
+                </select>
+            </div>
 
-                    <td>
-                        <?= number_format(
-                            (float)$used['price'],
-                            2,
-                            ',',
-                            ' '
-                        ) ?>
-                    </td>
+            <div class="parts-lauks">
+                <label for="quantity">Izmantotais daudzums</label>
 
-                    <td>
-                        <?= number_format(
-                            (float)$used['total'],
-                            2,
-                            ',',
-                            ' '
-                        ) ?>
-                    </td>
-                </tr>
+                <input
+                    type="number"
+                    name="quantity"
+                    id="quantity"
+                    min="1"
+                    placeholder="Ievadi daudzumu"
+                    required
+                >
+            </div>
 
-            <?php endforeach; ?>
+            <button type="submit" class="parts-poga">
+                + Pievienot rezerves daļu remontam
+            </button>
 
-        </table>
+        </form>
 
-    <?php else: ?>
+    </section>
 
-        <p>Remonta pieteikumiem vēl nav pievienotas rezerves daļas.</p>
+    <section class="parts-saraksts">
 
-    <?php endif; ?>
+        <div class="parts-saraksts-virsraksts">
+            <div>
+                <h2>Remonta pieteikumu izmaksas</h2>
 
-    <p>
-        <a href="../dashboard.php">Atgriezties vadības panelī</a>
-    </p>
+                <p>
+                    Rezerves daļu izmaksas katram remonta pieteikumam.
+                </p>
+            </div>
+
+            <div class="parts-skaits">
+                Pieteikumi: <?= count($repairCosts) ?>
+            </div>
+        </div>
+
+        <?php if (count($repairCosts) > 0): ?>
+
+            <div class="parts-tabulas-rulle">
+
+                <table class="parts-tabula">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Problēma</th>
+                            <th>Statuss</th>
+                            <th>Rezerves daļu izmaksas (EUR)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <?php foreach ($repairCosts as $repair): ?>
+
+                            <tr>
+                                <td>
+                                    #<?= (int)$repair['id'] ?>
+                                </td>
+
+                                <td class="parts-problema">
+                                    <?= htmlspecialchars($repair['problem_description']) ?>
+                                </td>
+
+                                <td>
+                                    <span class="parts-statuss">
+                                        <?= htmlspecialchars($repair['status']) ?>
+                                    </span>
+                                </td>
+
+                                <td class="parts-cena">
+                                    <?= number_format(
+                                        (float)$repair['estimated_cost'],
+                                        2,
+                                        ',',
+                                        ' '
+                                    ) ?> EUR
+                                </td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        <?php else: ?>
+
+            <p class="parts-tukss">
+                Pagaidām nav reģistrētu remonta pieteikumu.
+            </p>
+
+        <?php endif; ?>
+
+    </section>
+
+    <section class="parts-saraksts">
+
+        <div class="parts-saraksts-virsraksts">
+            <div>
+                <h2>Izmantotās rezerves daļas</h2>
+
+                <p>
+                    Pārskats par remontiem piesaistītajām rezerves daļām.
+                </p>
+            </div>
+
+            <div class="parts-skaits">
+                Ieraksti: <?= count($usedParts) ?>
+            </div>
+        </div>
+
+        <?php if (count($usedParts) > 0): ?>
+
+            <div class="parts-tabulas-rulle">
+
+                <table class="parts-tabula">
+
+                    <thead>
+                        <tr>
+                            <th>Pieteikums</th>
+                            <th>Rezerves daļa</th>
+                            <th>Daudzums</th>
+                            <th>Vienības cena (EUR)</th>
+                            <th>Kopā (EUR)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <?php foreach ($usedParts as $used): ?>
+
+                            <tr>
+                                <td>
+                                    #<?= (int)$used['request_id'] ?>
+                                </td>
+
+                                <td>
+                                    <?= htmlspecialchars($used['name']) ?>
+                                </td>
+
+                                <td>
+                                    <?= (int)$used['quantity'] ?>
+                                </td>
+
+                                <td>
+                                    <?= number_format(
+                                        (float)$used['price'],
+                                        2,
+                                        ',',
+                                        ' '
+                                    ) ?> EUR
+                                </td>
+
+                                <td class="parts-cena">
+                                    <?= number_format(
+                                        (float)$used['total'],
+                                        2,
+                                        ',',
+                                        ' '
+                                    ) ?> EUR
+                                </td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        <?php else: ?>
+
+            <p class="parts-tukss">
+                Remonta pieteikumiem vēl nav pievienotas rezerves daļas.
+            </p>
+
+        <?php endif; ?>
+
+    </section>
 
 </main>
 
