@@ -1,0 +1,6 @@
+.git
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+.env
+parbaude.php
