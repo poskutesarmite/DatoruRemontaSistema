@@ -1,24 +1,26 @@
 <?php
 
-// Kļūdu attēlošana
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-// Datubāzes atrašanās vieta
-$dbFile = __DIR__ . '/datoru_remonts.db';
+// Izmantojam to pašu datubāzes ceļu, ko config/database.php
+$dbFile = getenv('DB_PATH') ?: __DIR__ . '/datoru_remonts.db';
+
+// Izveidojam mapi, ja tā neeksistē
+$dbDirectory = dirname($dbFile);
+
+if (!is_dir($dbDirectory)) {
+    mkdir($dbDirectory, 0775, true);
+}
 
 try {
 
-    // Savienojums ar SQLite datubāzi
     $db = new PDO('sqlite:' . $dbFile);
 
-    // Kļūdu režīms
     $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-    // Ārējo atslēgu pārbaude
     $db->exec("PRAGMA foreign_keys = ON");
 
-    // 1. Lietotāju tabula
     $db->exec("
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -30,7 +32,6 @@ try {
         )
     ");
 
-    // 2. Klientu tabula
     $db->exec("
         CREATE TABLE IF NOT EXISTS customers (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -41,7 +42,6 @@ try {
         )
     ");
 
-    // 3. Datoru tabula
     $db->exec("
         CREATE TABLE IF NOT EXISTS devices (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -54,7 +54,6 @@ try {
         )
     ");
 
-    // 4. Remonta pieteikumu tabula
     $db->exec("
         CREATE TABLE IF NOT EXISTS repair_requests (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -70,7 +69,6 @@ try {
         )
     ");
 
-    // 5. Remonta darbu vēstures tabula
     $db->exec("
         CREATE TABLE IF NOT EXISTS repair_actions (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -83,7 +81,6 @@ try {
         )
     ");
 
-    // 6. Rezerves daļu tabula
     $db->exec("
         CREATE TABLE IF NOT EXISTS parts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -94,7 +91,6 @@ try {
         )
     ");
 
-    // 7. Izmantoto rezerves daļu tabula
     $db->exec("
         CREATE TABLE IF NOT EXISTS request_parts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -110,6 +106,8 @@ try {
 
 } catch (PDOException $e) {
 
-    die("Kļūda: " . $e->getMessage());
+    error_log("DATABASE SETUP ERROR: " . $e->getMessage());
+
+    die("Neizdevās izveidot datubāzi.");
 
 }
