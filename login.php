@@ -1,5 +1,7 @@
 
 <?php
+ob_start();
+
 session_start();
 
 require __DIR__ . '/config/database.php';
@@ -21,9 +23,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     // Pārbaudām paroli
     if ($user && password_verify($password, $user["password"])) {
 
-        // Saglabājam lietotāja informāciju sesijā
+        // Atjaunojam sesijas ID
         session_regenerate_id(true);
 
+        // Saglabājam lietotāja informāciju sesijā
         $_SESSION["user_id"] = $user["id"];
         $_SESSION["user_name"] = $user["name"];
         $_SESSION["user_role"] = $user["role"];
