@@ -82,6 +82,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         } catch (PDOException $e) {
 
+            // Ierakstām īsto kļūdu Render žurnālā
+            error_log("REGISTRACIJAS KLUDA: " . $e->getMessage());
+
             // Ja rodas kļūda, atceļam izmaiņas
             if ($db->inTransaction()) {
                 $db->rollBack();
