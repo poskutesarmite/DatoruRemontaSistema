@@ -2,19 +2,25 @@
 <?php
 session_start();
 
-// Pārbaudām, vai lietotājs ir pieslēdzies.
+// Parbaudam, vai lietotajs ir piesledzies
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../login.php");
     exit;
 }
 
-// Pieslēdzamies datubāzei.
+// Rezerves dalas parvaldit drikst tikai administrators
+if (($_SESSION['user_role'] ?? '') !== 'admin') {
+    header("Location: ../dashboard.php");
+    exit;
+}
+
+// Piesledzamies datubazei
 require __DIR__ . '/../config/database.php';
 
 $errors = [];
 $success = "";
 
-// Pievienojam jaunu rezerves daļu.
+// Pievienojam jaunu rezerves dalu
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $name = trim($_POST['name'] ?? "");
@@ -31,15 +37,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     );
 
     if ($name === "") {
-        $errors[] = "Ievadi rezerves daļas nosaukumu!";
+        $errors[] = "Ievadi rezerves dalas nosaukumu!";
     }
 
-    if ($quantity === false || $quantity < 0) {
-        $errors[] = "Daudzumam jābūt veselam skaitlim, kas nav mazāks par 0!";
+    if ($quantity === false || $quantity === null || $quantity < 0) {
+        $errors[] = "Daudzumam jabut veselam skaitlim, kas nav mazaks par 0!";
     }
 
-    if ($price === false || $price < 0) {
-        $errors[] = "Cena nedrīkst būt negatīva!";
+    if ($price === false || $price === null || $price < 0) {
+        $errors[] = "Cena nedrikst but negativa!";
     }
 
     if (empty($errors)) {
@@ -56,11 +62,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $price
         ]);
 
-        $success = "Rezerves daļa veiksmīgi pievienota!";
+        $success = "Rezerves dala veiksmigi pievienota!";
     }
 }
 
-// Iegūstam visas rezerves daļas.
+// Iegustam visas rezerves dalas
 $sql = "SELECT id, name, description, quantity, price
         FROM parts
         ORDER BY name ASC";
@@ -68,7 +74,7 @@ $sql = "SELECT id, name, description, quantity, price
 $stmt = $db->query($sql);
 $parts = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-$pageTitle = "Rezerves daļu uzskaite";
+$pageTitle = "Rezerves dalu uzskaite";
 ?>
 
 <?php require __DIR__ . '/../includes/header.php'; ?>
@@ -79,24 +85,24 @@ $pageTitle = "Rezerves daļu uzskaite";
         <div>
             <p class="stock-mazais">PC REMONTA CENTRS</p>
 
-            <h1>Rezerves daļu noliktava</h1>
+            <h1>Rezerves dalu noliktava</h1>
 
             <p>
-                Pārvaldi rezerves daļu krājumus, daudzumu un cenas.
+                Parvaldi rezerves dalu krajumu, daudzumu un cenas.
             </p>
         </div>
 
         <a href="../dashboard.php" class="stock-atpakal">
-            ← Vadības panelis
+            Vadibas panelis
         </a>
     </div>
 
     <section class="stock-form-kartite">
 
-        <h2>Pievienot jaunu rezerves daļu</h2>
+        <h2>Pievienot jaunu rezerves dalu</h2>
 
         <p class="stock-apraksts">
-            Ievadi rezerves daļas informāciju, aprakstu, daudzumu un cenu.
+            Ievadi rezerves dalas informaciju, aprakstu, daudzumu un cenu.
         </p>
 
         <?php foreach ($errors as $error): ?>
@@ -114,13 +120,13 @@ $pageTitle = "Rezerves daļu uzskaite";
         <form method="POST" class="stock-forma">
 
             <div class="stock-lauks">
-                <label for="name">Rezerves daļas nosaukums</label>
+                <label for="name">Rezerves dalas nosaukums</label>
 
                 <input
                     type="text"
                     name="name"
                     id="name"
-                    placeholder="Piemēram, SSD disks"
+                    placeholder="Piemeram, SSD disks"
                     required
                 >
             </div>
@@ -132,27 +138,27 @@ $pageTitle = "Rezerves daļu uzskaite";
                     name="description"
                     id="description"
                     rows="3"
-                    placeholder="Papildu informācija par rezerves daļu"
+                    placeholder="Papildu informacija par rezerves dalu"
                 ></textarea>
             </div>
 
             <div class="stock-formas-grid">
 
                 <div class="stock-lauks">
-                    <label for="quantity">Daudzums noliktavā</label>
+                    <label for="quantity">Daudzums noliktava</label>
 
                     <input
                         type="number"
                         name="quantity"
                         id="quantity"
                         min="0"
-                        placeholder="Piemēram, 10"
+                        placeholder="Piemeram, 10"
                         required
                     >
                 </div>
 
                 <div class="stock-lauks">
-                    <label for="price">Vienas vienības cena (EUR)</label>
+                    <label for="price">Vienas vienibas cena (EUR)</label>
 
                     <input
                         type="number"
@@ -160,7 +166,7 @@ $pageTitle = "Rezerves daļu uzskaite";
                         id="price"
                         min="0"
                         step="0.01"
-                        placeholder="Piemēram, 45.00"
+                        placeholder="Piemeram, 45.00"
                         required
                     >
                 </div>
@@ -168,7 +174,7 @@ $pageTitle = "Rezerves daļu uzskaite";
             </div>
 
             <button type="submit" class="stock-poga">
-                + Pievienot rezerves daļu
+                Pievienot rezerves dalu
             </button>
 
         </form>
@@ -179,15 +185,15 @@ $pageTitle = "Rezerves daļu uzskaite";
 
         <div class="stock-saraksts-virsraksts">
             <div>
-                <h2>Rezerves daļas noliktavā</h2>
+                <h2>Rezerves dalas noliktava</h2>
 
                 <p>
-                    Visu reģistrēto rezerves daļu saraksts.
+                    Visu registreto rezerves dalu saraksts.
                 </p>
             </div>
 
             <div class="stock-skaits">
-                Rezerves daļas: <?= count($parts) ?>
+                Rezerves dalas: <?= count($parts) ?>
             </div>
         </div>
 
@@ -251,7 +257,7 @@ $pageTitle = "Rezerves daļu uzskaite";
         <?php else: ?>
 
             <p class="stock-tukss">
-                Noliktavā vēl nav reģistrētu rezerves daļu.
+                Noliktava vel nav registreta neviena rezerves dala.
             </p>
 
         <?php endif; ?>

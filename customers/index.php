@@ -2,16 +2,22 @@
 <?php
 session_start();
 
-// Pārbaudām, vai lietotājs ir pieslēdzies
+// Parbaudam, vai lietotajs ir piesledzies
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../login.php");
     exit;
 }
 
-// Pieslēdzamies datubāzei
+// Klientu sarakstu drikst apskatit tikai administrators
+if (($_SESSION['user_role'] ?? '') !== 'admin') {
+    header("Location: ../dashboard.php");
+    exit;
+}
+
+// Piesledzamies datubazei
 require __DIR__ . '/../config/database.php';
 
-// Iegūstam klientu sarakstu
+// Iegustam klientu sarakstu
 $sql = "SELECT
             customers.id,
             users.name,
@@ -36,11 +42,11 @@ $pageTitle = "Klientu uzskaite";
         <div>
             <p class="customers-mazais">PC REMONTA CENTRS</p>
             <h1>Klientu uzskaite</h1>
-            <p>Reģistrēto klientu saraksts un kontaktinformācija.</p>
+            <p>Registreto klientu saraksts un kontaktinformacija.</p>
         </div>
 
         <a href="../dashboard.php" class="customers-atpakal">
-            ← Vadības panelis
+            Atpakal uz vadibas paneli
         </a>
     </div>
 
@@ -48,8 +54,8 @@ $pageTitle = "Klientu uzskaite";
 
         <div class="customers-saraksts-virsraksts">
             <div>
-                <h2>Reģistrētie klienti</h2>
-                <p>Visi sistēmā reģistrētie klienti.</p>
+                <h2>Registretie klienti</h2>
+                <p>Visi sistema registretie klienti.</p>
             </div>
 
             <div class="customers-skaits">
@@ -66,9 +72,9 @@ $pageTitle = "Klientu uzskaite";
                     <thead>
                         <tr>
                             <th>ID</th>
-                            <th>Vārds un uzvārds</th>
+                            <th>Vards un uzvards</th>
                             <th>E-pasts</th>
-                            <th>Tālrunis</th>
+                            <th>Talrunis</th>
                             <th>Adrese</th>
                         </tr>
                     </thead>
@@ -91,11 +97,11 @@ $pageTitle = "Klientu uzskaite";
                                 </td>
 
                                 <td>
-                                    <?= htmlspecialchars($customer['phone'] ?? '') ?: 'Nav norādīts' ?>
+                                    <?= htmlspecialchars($customer['phone'] ?? '') ?: 'Nav noradits' ?>
                                 </td>
 
                                 <td>
-                                    <?= htmlspecialchars($customer['address'] ?? '') ?: 'Nav norādīta' ?>
+                                    <?= htmlspecialchars($customer['address'] ?? '') ?: 'Nav noradita' ?>
                                 </td>
                             </tr>
 
@@ -110,7 +116,7 @@ $pageTitle = "Klientu uzskaite";
         <?php else: ?>
 
             <p class="customers-tukss">
-                Klientu saraksts pagaidām ir tukšs.
+                Klientu saraksts pagaidam ir tukss.
             </p>
 
         <?php endif; ?>

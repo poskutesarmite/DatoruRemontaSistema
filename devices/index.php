@@ -1,17 +1,22 @@
-
 <?php
 session_start();
 
-// Pārbaudām, vai lietotājs ir pieslēdzies
+// Parbaudam, vai lietotajs ir piesledzies
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../login.php");
     exit;
 }
 
-// Pieslēdzamies datubāzei
+// Iericu parvaldit drikst tikai administrators
+if (($_SESSION['user_role'] ?? '') !== 'admin') {
+    header("Location: ../dashboard.php");
+    exit;
+}
+
+// Piesledzamies datubazei
 require __DIR__ . '/../config/database.php';
 
-// Iegūstam klientu sarakstu ierīces pievienošanai
+// Iegustam klientu sarakstu
 $sql = "SELECT customers.id, users.name
         FROM customers
         INNER JOIN users ON customers.user_id = users.id
@@ -20,7 +25,7 @@ $sql = "SELECT customers.id, users.name
 $stmt = $db->query($sql);
 $customers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Pievienojam jaunu ierīci
+// Pievienojam jaunu ierici
 $errors = [];
 $success = "";
 
@@ -32,27 +37,27 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $deviceType = trim($_POST["device_type"] ?? "");
 
     if ($customerId <= 0) {
-        $errors[] = "Izvēlies klientu!";
+        $errors[] = "Izvelies klientu!";
     }
 
     if ($manufacturer === "") {
-        $errors[] = "Ievadi ražotāju!";
+        $errors[] = "Ievadi razotaju!";
     }
 
     if ($model === "") {
-        $errors[] = "Ievadi ierīces modeli!";
+        $errors[] = "Ievadi ierices modeli!";
     }
 
     if ($deviceType === "") {
-        $errors[] = "Izvēlies ierīces veidu!";
+        $errors[] = "Izvelies ierices veidu!";
     }
 
-    // Pārbaudām, vai izvēlētais klients eksistē
+    // Parbaudam, vai klients eksiste
     $check = $db->prepare("SELECT id FROM customers WHERE id = ?");
     $check->execute([$customerId]);
 
     if (!$check->fetch()) {
-        $errors[] = "Izvēlētais klients nav atrasts!";
+        $errors[] = "Izveletais klients nav atrasts!";
     }
 
     if (empty($errors)) {
@@ -69,11 +74,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $deviceType
         ]);
 
-        $success = "Ierīce veiksmīgi pievienota!";
+        $success = "Ierice veiksmigi pievienota!";
     }
 }
 
-// Iegūstam visas reģistrētās ierīces
+// Iegustam visas registretas ierices
 $sql = "SELECT
             devices.id,
             users.name AS customer_name,
@@ -89,7 +94,7 @@ $sql = "SELECT
 $stmt = $db->query($sql);
 $devices = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-$pageTitle = "Ierīču uzskaite";
+$pageTitle = "Iericu uzskaite";
 ?>
 
 <?php require __DIR__ . '/../includes/header.php'; ?>
@@ -99,21 +104,21 @@ $pageTitle = "Ierīču uzskaite";
     <div class="devices-virsraksts">
         <div>
             <p class="devices-mazais">PC REMONTA CENTRS</p>
-            <h1>Ierīču uzskaite</h1>
-            <p>Pievieno un pārvaldi klientu datorus un citas ierīces.</p>
+            <h1>Iericu uzskaite</h1>
+            <p>Pievieno un parvaldi klientu datorus un citas ierices.</p>
         </div>
 
         <a href="../dashboard.php" class="devices-atpakal">
-            ← Vadības panelis
+            Vadibas panelis
         </a>
     </div>
 
     <section class="devices-form-kartite">
 
-        <h2>Pievienot jaunu ierīci</h2>
+        <h2>Pievienot jaunu ierici</h2>
 
         <p class="devices-apraksts">
-            Aizpildi ierīces informāciju un izvēlies tās īpašnieku.
+            Aizpildi ierices informaciju un izvelies tas ipasnieku.
         </p>
 
         <?php foreach ($errors as $error): ?>
@@ -134,7 +139,7 @@ $pageTitle = "Ierīču uzskaite";
                 <label for="customer_id">Klients</label>
 
                 <select name="customer_id" id="customer_id" required>
-                    <option value="">Izvēlies klientu</option>
+                    <option value="">Izvelies klientu</option>
 
                     <?php foreach ($customers as $customer): ?>
                         <option value="<?= (int)$customer['id'] ?>">
@@ -148,47 +153,30 @@ $pageTitle = "Ierīču uzskaite";
             <div class="devices-formas-grid">
 
                 <div class="devices-lauks">
-                    <label for="manufacturer">Ražotājs</label>
-
-                    <input
-                        type="text"
-                        name="manufacturer"
-                        id="manufacturer"
-                        placeholder="Piemēram, Lenovo"
-                        required
-                    >
+                    <label for="manufacturer">Razotajs</label>
+                    <input type="text" name="manufacturer" id="manufacturer"
+                           placeholder="Piemeram, Lenovo" required>
                 </div>
 
                 <div class="devices-lauks">
                     <label for="model">Modelis</label>
-
-                    <input
-                        type="text"
-                        name="model"
-                        id="model"
-                        placeholder="Piemēram, ThinkPad T480"
-                        required
-                    >
+                    <input type="text" name="model" id="model"
+                           placeholder="Piemeram, ThinkPad T480" required>
                 </div>
 
                 <div class="devices-lauks">
-                    <label for="serial_number">Sērijas numurs</label>
-
-                    <input
-                        type="text"
-                        name="serial_number"
-                        id="serial_number"
-                        placeholder="Ievadi sērijas numuru"
-                    >
+                    <label for="serial_number">Serijas numurs</label>
+                    <input type="text" name="serial_number" id="serial_number"
+                           placeholder="Ievadi serijas numuru">
                 </div>
 
                 <div class="devices-lauks">
-                    <label for="device_type">Ierīces veids</label>
+                    <label for="device_type">Ierices veids</label>
 
                     <select name="device_type" id="device_type" required>
-                        <option value="">Izvēlies veidu</option>
-                        <option value="Stacionārais dators">Stacionārais dators</option>
-                        <option value="Portatīvais dators">Portatīvais dators</option>
+                        <option value="">Izvelies veidu</option>
+                        <option value="Stacionārais dators">Stacionarais dators</option>
+                        <option value="Portatīvais dators">Portativais dators</option>
                         <option value="Planšetdators">Planšetdators</option>
                         <option value="Printeris">Printeris</option>
                         <option value="Cits">Cits</option>
@@ -198,7 +186,7 @@ $pageTitle = "Ierīču uzskaite";
             </div>
 
             <button type="submit" class="devices-poga">
-                + Pievienot ierīci
+                Pievienot ierici
             </button>
 
         </form>
@@ -209,55 +197,44 @@ $pageTitle = "Ierīču uzskaite";
 
         <div class="devices-saraksts-virsraksts">
             <div>
-                <h2>Reģistrētās ierīces</h2>
-                <p>Visu sistēmā reģistrēto ierīču saraksts.</p>
+                <h2>Registretas ierices</h2>
+                <p>Visu sistema registreto iericu saraksts.</p>
             </div>
 
             <div class="devices-skaits">
-                Ierīces: <?= count($devices) ?>
+                Ierices: <?= count($devices) ?>
             </div>
         </div>
 
         <?php if (count($devices) > 0): ?>
 
             <div class="devices-tabulas-rulle">
-
                 <table class="devices-tabula">
-
                     <thead>
                         <tr>
                             <th>ID</th>
                             <th>Klients</th>
-                            <th>Ražotājs</th>
+                            <th>Razotajs</th>
                             <th>Modelis</th>
-                            <th>Sērijas numurs</th>
-                            <th>Ierīces veids</th>
+                            <th>Serijas numurs</th>
+                            <th>Ierices veids</th>
                         </tr>
                     </thead>
 
                     <tbody>
-
                         <?php foreach ($devices as $device): ?>
-
                             <tr>
-                                <td>
-                                    #<?= (int)$device['id'] ?>
-                                </td>
+                                <td>#<?= (int)$device['id'] ?></td>
 
                                 <td class="devices-klienta-vards">
                                     <?= htmlspecialchars($device['customer_name']) ?>
                                 </td>
 
-                                <td>
-                                    <?= htmlspecialchars($device['manufacturer']) ?>
-                                </td>
+                                <td><?= htmlspecialchars($device['manufacturer']) ?></td>
+                                <td><?= htmlspecialchars($device['model']) ?></td>
 
                                 <td>
-                                    <?= htmlspecialchars($device['model']) ?>
-                                </td>
-
-                                <td>
-                                    <?= htmlspecialchars($device['serial_number'] ?? '') ?: 'Nav norādīts' ?>
+                                    <?= htmlspecialchars($device['serial_number'] ?? '') ?: 'Nav noradits' ?>
                                 </td>
 
                                 <td>
@@ -266,19 +243,15 @@ $pageTitle = "Ierīču uzskaite";
                                     </span>
                                 </td>
                             </tr>
-
                         <?php endforeach; ?>
-
                     </tbody>
-
                 </table>
-
             </div>
 
         <?php else: ?>
 
             <p class="devices-tukss">
-                Pagaidām nav reģistrētu ierīču.
+                Pagaidam nav registretu iericu.
             </p>
 
         <?php endif; ?>
