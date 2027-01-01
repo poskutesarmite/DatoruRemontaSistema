@@ -1,5 +1,5 @@
 # DatoruRemontaSistema
-Datoru remonta pieteikumu un uzskaites sistēma
+
 # Datoru remonta pieteikumu un uzskaites sistēma
 
 ## Projekta apraksts
@@ -10,12 +10,10 @@ Sistēma ļauj reģistrēt klientus, uzskaitīt viņu ierīces, izveidot remonta
 
 Projekta galvenais mērķis ir vienuviet apkopot informāciju par klientiem, ierīcēm, remonta pieteikumiem, izmantotajām rezerves daļām un remonta izmaksām.
 
-Sistēmai ir lietotāju reģistrācija un pieslēgšanās, kā arī vadības panelis, no kura var piekļūt visām galvenajām funkcijām.
+Sistēmai ir lietotāju reģistrācija un pieslēgšanās, kā arī vadības panelis, no kura var piekļūt galvenajām funkcijām.
 
 ## Sistēmas funkcijas
-
 Sistēmā ir izveidotas šādas funkcijas:
-
 1. **Lietotāju reģistrācija un pieslēgšanās**
    - Jauna lietotāja reģistrācija.
    - E-pasta adreses un paroles pārbaude.
@@ -63,7 +61,6 @@ Sistēmā ir izveidotas šādas funkcijas:
    - Pēdējo remonta pieteikumu pārskats.
 
 ## Projekta struktūra
-
 Projekta failu un mapju struktūra:
 
 ```text
@@ -109,7 +106,8 @@ DatoruRemontaSistema/
 ├── logout.php
 ├── register.php
 ├── .gitignore
-└── README.md
+├── README.md
+└── Dockerfile
 ```
 
 **Svarīgāko failu nozīme:**
@@ -121,11 +119,10 @@ DatoruRemontaSistema/
 - `login.php` un `register.php` – lietotāju pieslēgšanās un reģistrācija.
 - `repairs/dalas.php` – rezerves daļu piesaiste remonta pieteikumiem un izmaksu aprēķins.
 - `reports/statistika.php` – sistēmas statistikas pārskats.
+- `Dockerfile` – apraksta lietotnes darbības vides izveidi Docker konteinerā.
 
 ## Izmantotās tehnoloģijas
-
 Projektā izmantotas šādas tehnoloģijas:
-
 | Tehnoloģija | Izmantošanas mērķis |
 |---|---|
 | PHP 8.4.27 | Sistēmas servera puses programmēšana |
@@ -137,6 +134,9 @@ Projektā izmantotas šādas tehnoloģijas:
 | Git | Versiju kontrole |
 | GitHub | Projekta koda glabāšana un pārvaldība |
 | Windows PowerShell | Komandu izpilde un projekta palaišana |
+| Docker | Lietotnes darbības vides izveide konteinerā |
+| Render | Tīmekļa lietotnes publicēšana internetā |
+| Apache | Tīmekļa serveris |
 
 ## Zaru stratēģija un tās pamatojums
 
@@ -144,30 +144,30 @@ Projektam ir izvēlēta **Gitflow zaru stratēģija**. Tā palīdz organizēt pr
 
 Izmantoto zaru nozīme:
 
-- **main** – galvenais zars, kurā atrodas stabila un pārbaudīta projekta versija.
-- **develop** – izstrādes zars, kurā apvieno pabeigtās funkcijas pirms to iekļaušanas stabilajā versijā.
-- **feature/** – zars jaunas funkcionalitātes izstrādei. Piemēram, `feature/statistika` vai `feature/klientu-uzskaite`.
-- **release/** – zars versijas sagatavošanai, pārbaudei un kļūdu labošanai pirms tās publicēšanas.
-- **hotfix/** – zars steidzamu kļūdu labošanai stabilajā versijā.
+- **main** – galvenais zars, kurā atrodas stabila projekta versija.
+- **develop** – izstrādes zars, kurā apvieno pabeigtās funkcijas.
+- **feature/** – zars jaunas funkcionalitātes izstrādei.
+- **release/** – zars versijas sagatavošanai un pārbaudei.
+- **hotfix/** – zars steidzamu kļūdu labošanai.
 
 **Gitflow darba secība:**
 
-1. Jaunas funkcijas izstrāde sākas atsevišķā `feature` zarā, kas izveidots no `develop`.
+1. Jaunas funkcijas izstrāde sākas atsevišķā `feature` zarā.
 2. Kad funkcija ir pabeigta, tās kods tiek pārbaudīts.
 3. Pārbaudītā funkcija tiek apvienota ar `develop`.
 4. Pirms projekta versijas publicēšanas vajadzības gadījumā tiek izveidots `release` zars.
 5. Pārbaudītā versija tiek apvienota ar `main`.
-6. Steidzami labojumi tiek veikti atsevišķā `hotfix` zarā un pēc pārbaudes apvienoti ar `main` un `develop`.
+6. Steidzami labojumi tiek veikti atsevišķā `hotfix` zarā.
 
 **Stratēģijas pamatojums:**
 
-Gitflow izvēlēts, jo tas nodrošina pārskatāmu darba organizāciju un ļauj strādāt pie vairākām funkcijām, neskarot stabilo programmas versiju. Atsevišķi zari atvieglo kļūdu meklēšanu, izmaiņu pārbaudi un projekta attīstības vēstures izsekošanu.
+Gitflow izvēlēts, jo tas nodrošina pārskatāmu darba organizāciju un ļauj strādāt pie vairākām funkcijām, neskarot stabilo programmas versiju.
 
 ## Programmas palaišana un testēšana
 
 ### Nepieciešamā programmatūra
 
-Lai palaistu projektu, nepieciešams:
+Lai palaistu projektu lokāli, nepieciešams:
 
 - Windows operētājsistēma.
 - PHP 8.4 vai jaunāka versija.
@@ -195,7 +195,7 @@ cd DatoruRemontaSistema
 php -v
 ```
 
-4. Pārbaudīt nepieciešamos PHP paplašinājumus:
+4. Pārbaudīt PHP paplašinājumus:
 
 ```powershell
 php -m
@@ -215,18 +215,15 @@ php database/setup.php
 php -S localhost:8000
 ```
 
-7. Atvērt pārlūkprogrammu un ievadīt adresi:
+7. Atvērt pārlūkprogrammu:
 
 ```text
 http://localhost:8000
 ```
 
-Lietotājs var reģistrēties, pieslēgties sistēmai un izmantot vadības panelī pieejamās funkcijas.
-
 ### Testēšana
 
 Projekta darbība tiek pārbaudīta vairākos veidos.
-
 **PHP sintakses pārbaude:**
 
 ```powershell
@@ -242,9 +239,38 @@ Pārbaudes rezultātā katram PHP failam jāparāda paziņojums `No syntax error
 - Izveidot remonta pieteikumu un mainīt tā statusu.
 - Pievienot remonta darbu.
 - Pievienot rezerves daļu un pārbaudīt noliktavas atlikuma samazināšanos.
-- Pārbaudīt remonta rezerves daļu izmaksu aprēķinu.
-- Atvērt statistikas sadaļu un pārbaudīt attēlotos datus.
+- Pārbaudīt remonta izmaksu aprēķinu.
+- Atvērt statistikas sadaļu.
 - Pārbaudīt iziešanu no sistēmas.
+
+## Sistēmas publicēšana internetā
+
+Projekts tika publicēts internetā, izmantojot Render platformu.
+
+Publicēšanas procesā tika izmantoti šādi risinājumi:
+
+- **GitHub** – projekta pirmkoda glabāšana.
+- **Docker** – lietotnes darbības vides izveide.
+- **Dockerfile** – norādījumi Docker konteinera izveidei.
+- **Render** – tīmekļa lietotnes mitināšana internetā.
+- **PHP** – servera puses programmēšana.
+- **Apache** – tīmekļa serveris.
+- **SQLite** – datubāzes pārvaldība.
+
+### Publicēšanas process
+
+1. Projekta pirmkods tika saglabāts GitHub repozitorijā.
+2. Projekta galvenajā mapē tika pievienots `Dockerfile`.
+3. Docker tika izmantots lietotnes darbības vides sagatavošanai.
+4. Render platformā tika izveidots projekta tīmekļa pakalpojums.
+5. Render izmantoja GitHub repozitorijā esošo projekta kodu, lai izveidotu un palaistu lietotni.
+6. Pēc publicēšanas tika pārbaudīta sistēmas pieejamība internetā.
+
+### Publicētās sistēmas adrese
+
+https://datoruremontasistema.onrender.com
+
+Pēc publicēšanas tika pārbaudīts, ka sistēmas sākumlapa atveras internetā. Reģistrācijas un datubāzes darbības pārbaudei nepieciešama papildu konfigurācijas pārbaude.
 
 ## Datubāzes apraksts
 
@@ -267,3 +293,5 @@ Datubāzes fails tiek veidots lokāli. Tas nav jāiekļauj GitHub repozitorijā,
 Projekta rezultātā ir izveidota datoru remonta pieteikumu un uzskaites sistēma, kas apvieno klientu, ierīču, remonta darbu, rezerves daļu un izmaksu uzskaiti vienā tīmekļa lietotnē.
 
 Sistēma palīdz organizēt remonta uzņēmuma darbu, samazina manuālas uzskaites nepieciešamību un nodrošina pārskatāmu informāciju par remonta pieteikumu izpildi un rezerves daļu izmantošanu.
+
+Projekts ir ievietots GitHub repozitorijā un publicēts Render platformā, lai tam varētu piekļūt internetā.
